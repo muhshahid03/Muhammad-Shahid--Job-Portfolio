@@ -10,12 +10,6 @@ export const profile = {
 
 export const experience = [
   {
-    role: "Data Analyst", company: "Parts Synergy Inc (remote, United States)", period: "Jun 2025 to present",
-    problem: "A 3M+ automotive catalogue is sold on Amazon, eBay, Walmart, Shopify and B2B platforms, where a wrong price, quantity or listing loses a sale.",
-    solution: "Keep price and quantity updates accurate across channels, set markups against competitor prices, fix listings and process orders in the OMS.",
-    metrics: ["3M+ product catalogue", "4+ sales channels"],
-  },
-  {
     role: "Data Analyst", company: "Acgile (Islamabad)", period: "Jun 2025 to present",
     problem: "Store data arrives from several e-commerce sources, so reports disagree and numbers are hard to trust.",
     solution: "Clean and structure the data, analyse sales, pricing and inventory, and maintain Power BI and Excel reporting.",
