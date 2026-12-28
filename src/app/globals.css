@@ -1,4 +1,20 @@
 @import "tailwindcss";
+
+/* One palette for the whole site: ink navy, indigo and warm amber. */
+@theme {
+  --color-emerald-950: #111a35;
+  --color-emerald-900: #1d2a63;
+  --color-emerald-800: #3147b8;
+  --color-emerald-300: #adbaf2;
+  --color-lime-500: #eea412;
+  --color-lime-300: #ffc75a;
+  --color-lime-100: #fff0cd;
+  --color-rose-300: #ff9c8a;
+  --color-slate-100: #f1eee7;
+  --color-slate-200: #e4dfd3;
+}
+body { background-color: #fbf9f4; }
+
 html { scroll-behavior: smooth; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {

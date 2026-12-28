@@ -25,9 +25,14 @@ export const projects = [
   { slug: "amazon-sales-dashboard", title: "Amazon sales and products dashboard", tools: "Power BI, DAX, data modeling",
     before: "Sales, products and reviews sat in separate exports.",
     after: "One report: ₹89.08M in sales and 120K units, drilling down to a single product.", image: "/img/amazon-overview.jpg" },
-  { slug: "electronics-sales-dashboard", title: "Annual sales dashboard for an electronics company", tools: "Power BI", before: "", after: "", image: "" },
-  { slug: "retail-sales-eda", title: "Retail sales analysis", tools: "Python, Pandas",
-    before: "", after: "Monthly trends and RFM customer segmentation.", image: "" },
+  { slug: "electronics-sales-dashboard", title: "Electronics sales dashboard, 2021 to 2023", tools: "Power BI, DAX, Power Query, Excel",
+    before: "Each team looked at its own slice of three years of sales, so they planned from different numbers.",
+    after: "One interactive report with revenue trends, top and bottom products, regions and supervisor comparison.",
+    image: "https://muhammad-shahid-portfolio.vercel.app/img/electronics-overview.jpg" },
+  { slug: "retail-sales-eda", title: "Retail sales analysis: peak periods and best customers", tools: "Python, Pandas, Seaborn",
+    before: "The retailer did not know when sales peaked or which customers mattered most.",
+    after: "Cleaned the data, found seasonal peaks, segmented customers with RFM and recommended inventory and marketing actions.",
+    image: "" },
 ];
 
 export const skills = {
