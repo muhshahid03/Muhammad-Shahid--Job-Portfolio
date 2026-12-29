@@ -1,7 +1,7 @@
 // Puts the photo, dashboard image and resume into public/. Uses a copy in the repo first, then the old site.
 import { mkdir, writeFile, access, copyFile, readdir } from "node:fs/promises";
 const from = "https://muhammad-shahid-portfolio.vercel.app";
-const files = ["img/shahid.jpeg", "img/amazon-overview.jpg", "Muhammad-Shahid-Zafar-Resume.pdf"];
+const files = ["img/shahid.jpeg", "Muhammad-Shahid-Zafar-Resume.pdf"];
 await mkdir("public/img", { recursive: true });
 const repo = (await readdir(".", { recursive: true })).filter((p) => !p.startsWith("node_modules") && !p.startsWith(".next"));
 for (const f of files) {

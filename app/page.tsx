@@ -1,0 +1,66 @@
+import { DetailProvider } from "@/components/DetailDialog";
+import Topbar from "@/components/Topbar";
+import Hero from "@/components/Hero";
+import About from "@/components/About";
+import Projects from "@/components/Projects";
+import Experience from "@/components/Experience";
+import Skills from "@/components/Skills";
+import Contact from "@/components/Contact";
+import Footer from "@/components/Footer";
+import { ToTopButtons } from "@/components/ToTop";
+import Immersive from "@/components/Immersive";
+import AskGraph from "@/components/AskGraph";
+import Architecture from "@/components/Architecture";
+import Manifesto from "@/components/Manifesto";
+import Lineage from "@/components/Lineage";
+import MapSection from "@/components/MapSection";
+import Systems from "@/components/Systems";
+import Stage from "@/components/Stage";
+import Bridge from "@/components/Bridge";
+import StoryThread from "@/components/StoryThread";
+
+export default function Home() {
+  return (
+    <>
+      <div className="curtain" aria-hidden="true">
+        <i />
+      </div>
+      <div className="progress" aria-hidden="true"></div>
+      <Immersive />
+      <StoryThread />
+      <Stage />
+
+      <DetailProvider>
+        <Topbar />
+
+        <main id="top">
+          <Hero />
+          <Bridge from={1} />
+          <Manifesto />
+          <Bridge from={2} />
+          <About />
+          <Experience />
+          <Bridge from={3} />
+          <MapSection />
+          <Bridge from={4} />
+          <Lineage />
+          <Bridge from={5} />
+          <Systems />
+          <Bridge from={6} />
+          <AskGraph />
+          <Bridge from={7} />
+          <Architecture />
+          <Bridge from={8} />
+          <Projects />
+          <Bridge from={9} />
+          <Skills />
+          <Bridge from={10} />
+          <Contact />
+        </main>
+      </DetailProvider>
+
+      <Footer />
+      <ToTopButtons />
+    </>
+  );
+}
