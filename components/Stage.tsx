@@ -6,7 +6,7 @@ import * as THREE from "three";
 /**
  * One fixed WebGL canvas behind the page. Each [data-scene] element on the page is a "stage": the canvas draws that
  * scene inside the stage's rectangle and drives it from the scroll position, so every cube sits exactly where the
- * layout says. Scenes: hero (a cloud of cubes that scatters), map (lines fan out to clusters), systems (one core cube
+ * layout says. Scenes: hero (loose cubes gather into a line of blocks), map (lines fan out to clusters), systems (one core cube
  * with satellites that fly in). Only scenes that are on screen are drawn.
  */
 
@@ -66,164 +66,107 @@ interface Scene {
 const dummy = new THREE.Object3D();
 const iso = { x: 0.62, y: -0.78 };
 
-/* ---------- hero: a swarm that flies together into a Rubik's cube, twists, then scatters on scroll ---------- */
-const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
-/** Four turns and then the same four undone, so the cube returns to solved every eight turns and never drifts. */
-const MOVES: [number, number, number][] = [
-  [1, 1, 1],
-  [0, 1, -1],
-  [2, -1, 1],
-  [1, -1, -1],
-];
-const SEQ = [...MOVES, ...[...MOVES].reverse().map(([ax, l, d]) => [ax, l, -d] as [number, number, number])];
-const RUBIK_START = 0.5; // seconds after load when the cubes start to fly in
-const RUBIK_FLY = 2.2; // how long one cube takes to arrive
-const RUBIK_TWIST_AT = 4.6; // seconds after load when the first turn happens
+/* ---------- hero: loose cubes drift in from the left, gather into solid blocks and travel right in a steady line ---------- */
+const BLOCKS = 4;
+const SIDE = 4; // cubes along each edge of a block
+const CYCLE = 14; // seconds for a block to cross the screen
 
 function heroScene(el: HTMLElement): Scene {
   const r = rng(7);
-  const N = 260;
+
+  // ambient dust on the left that keeps flowing right
+  const phone = matchMedia("(max-width: 700px)").matches;
+  const N = phone ? 110 : 320; // fewer cubes on phones
+  const side = phone ? 3 : SIDE;
+  // a tap or swipe pushes the flow forward
+  let kick = 0;
+  let boost = 0;
+  addEventListener("pointerdown", () => { if (el.getBoundingClientRect().bottom > 0) kick = 1; }, { passive: true });
   const cloud = new THREE.InstancedMesh(BOX, mat(), N);
   cloud.frustumCulled = false;
   tint(cloud, r);
-  const base = Array.from({ length: N }, () => ({
-    x: Math.pow(r(), 1.7) * 0.44,
+  const dust = Array.from({ length: N }, () => ({
+    x: r(),
     y: r(),
     z: (r() - 0.5) * 160,
-    s: 5 + r() * 11,
+    s: 4 + r() * 8,
     rx: r() * 6,
     ry: r() * 6,
-    sp: 0.1 + r() * 0.4,
-    dx: (r() - 0.3) * 1.2,
-    dy: (r() - 0.6) * 1.2,
+    sp: 0.015 + r() * 0.035,
     ph: r() * 6.28,
   }));
-  const pairs: [number, number][] = [];
-  for (let k = 0; k < 1400 && pairs.length < 50; k++) {
-    const a = Math.floor(r() * N);
-    const b = Math.floor(r() * N);
-    if (a !== b && Math.hypot(base[a].x - base[b].x, (base[a].y - base[b].y) * 0.6) < 0.06) pairs.push([a, b]);
-  }
-  const lineGeo = new THREE.BufferGeometry();
-  const lp = new Float32Array(pairs.length * 6);
-  lineGeo.setAttribute("position", new THREE.BufferAttribute(lp, 3));
-  const lineMat = new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: 0.8 });
-  const lines = new THREE.LineSegments(lineGeo, lineMat);
-  lines.frustumCulled = false;
 
-  // the Rubik's cube: 27 cubelets
-  const grid: THREE.Vector3[] = [];
-  for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) grid.push(new THREE.Vector3(x, y, z));
-  const cube = new THREE.InstancedMesh(BOX, mat(), 27);
-  cube.frustumCulled = false;
+  // the blocks: each cube has its own loose starting spot and arrival delay
+  const cells: THREE.Vector3[] = [];
+  const h = (side - 1) / 2;
+  for (let x = 0; x < side; x++) for (let y = 0; y < side; y++) for (let z = 0; z < side; z++) cells.push(new THREE.Vector3(x - h, y - h, z - h));
   const col = new THREE.Color();
-  grid.forEach((g, i) => {
-    const corner = Math.abs(g.x) + Math.abs(g.y) + Math.abs(g.z) === 3;
-    const edge = Math.abs(g.x) + Math.abs(g.y) + Math.abs(g.z) === 2;
-    cube.setColorAt(i, corner ? col.setRGB(0.5, 0.64, 0.96) : edge ? col.setRGB(0.74, 0.82, 0.98) : col.setRGB(0.9, 0.94, 1));
+  const blocks = Array.from({ length: BLOCKS }, () => {
+    const mesh = new THREE.InstancedMesh(BOX, mat(), cells.length);
+    mesh.frustumCulled = false;
+    cells.forEach((_, i) => mesh.setColorAt(i, r() < 0.34 ? col.setRGB(0.46, 0.6, 0.92) : col.setRGB(0.88, 0.93, 1)));
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    const loose = cells.map(() => ({ x: -0.04 + Math.pow(r(), 1.4) * 0.3, y: 0.04 + r() * 0.92, z: (r() - 0.5) * 200, rx: r() * 6, ry: r() * 6, delay: r() * 0.45 }));
+    return { mesh, loose };
   });
-  if (cube.instanceColor) cube.instanceColor.needsUpdate = true;
-  const from = grid.map(() => new THREE.Vector3((r() - 0.5) * 2200, (r() - 0.5) * 1400, (r() - 0.5) * 500));
-  const fromQ = grid.map(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6, r() * 6, r() * 6)));
-  const delay = grid.map(() => r() * 1.3);
-  // neighbours: each pair of cubelets one step apart is joined by a line while the cube is being built
-  const nb: [number, number][] = [];
-  grid.forEach((g, i) => grid.forEach((h, j) => j > i && g.distanceToSquared(h) === 1 && nb.push([i, j])));
-  const cGeo = new THREE.BufferGeometry();
-  const cp = new Float32Array(nb.length * 6);
-  cGeo.setAttribute("position", new THREE.BufferAttribute(cp, 3));
-  const cMat = new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: 1 });
-  const cLines = new THREE.LineSegments(cGeo, cMat);
-  cLines.frustumCulled = false;
-  const rig = new THREE.Group();
-  rig.add(cube, cLines);
 
   const group = new THREE.Group();
-  group.add(cloud, lines, rig);
-  const pos = new Float32Array(N * 3);
-  const P = grid.map(() => new THREE.Vector3());
-  const Q = grid.map(() => new THREE.Quaternion());
-  const tp = new THREE.Vector3();
-  const tq = new THREE.Quaternion();
-  const turn = new THREE.Quaternion();
+  group.add(cloud, ...blocks.map((b) => b.mesh));
+  const tilt = new THREE.Euler();
+  const tiltQ = new THREE.Quaternion();
+  const looseQ = new THREE.Quaternion();
+  const looseE = new THREE.Euler();
+  const target = new THREE.Vector3();
 
   return {
     el,
     track: (el.closest(".track") as HTMLElement) ?? el,
     group,
     update(p, rect, c, wx, wy) {
-      const k = rect.width / 1000;
-      const sc = Math.min(1.25, Math.max(0.55, k));
-      const q = ease(clamp(p / 0.85));
-      for (let i = 0; i < N; i++) {
-        const b = base[i];
-        const drift = c.still ? 0 : Math.sin(c.t * 0.5 + b.ph) * 6;
-        const x = wx(b.x) + b.dx * q * 900 * sc + drift;
-        const y = wy(b.y) - b.dy * q * 500 * sc + drift * 0.6;
-        const z = b.z + q * 300;
-        pos[i * 3] = x;
-        pos[i * 3 + 1] = y;
-        pos[i * 3 + 2] = z;
-        dummy.position.set(x, y, z);
-        dummy.rotation.set(b.rx + (c.still ? 0 : c.t * b.sp) + q * 3, b.ry + (c.still ? 0 : c.t * b.sp * 0.7) + q * 4, 0);
-        dummy.scale.setScalar(b.s * sc * (1 - q * 0.35));
+      const sc = Math.min(1.25, Math.max(0.55, rect.width / 1000));
+      const q = ease(clamp(p / 0.85)); // scrolling breaks everything apart again
+      boost += kick * 0.08;
+      kick *= 0.94;
+      const t = c.still ? 0 : c.t + boost;
+
+      dust.forEach((d, i) => {
+        const u = (d.x + t * d.sp) % 1;
+        const x = wx(u * 0.42 - 0.03) - q * 500 * sc;
+        const y = wy(d.y) + Math.sin(t * 0.6 + d.ph) * 8 + q * (d.y - 0.5) * -600 * sc;
+        dummy.position.set(x, y, d.z + q * 300);
+        dummy.rotation.set(d.rx + t * 0.4, d.ry + t * 0.3, 0);
+        dummy.scale.setScalar(d.s * sc * clamp(u / 0.1) * clamp((1 - u) / 0.35));
         dummy.updateMatrix();
         cloud.setMatrixAt(i, dummy.matrix);
-      }
+      });
       cloud.instanceMatrix.needsUpdate = true;
       (cloud.material as THREE.Material).opacity = 1 - q;
-      pairs.forEach(([a, b], i) => {
-        lp.set([pos[a * 3], pos[a * 3 + 1], pos[a * 3 + 2], pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]], i * 6);
-      });
-      lineGeo.attributes.position.needsUpdate = true;
-      lineMat.opacity = 0.85 * (1 - q * 1.6 > 0 ? 1 - q * 1.6 : 0);
 
-      // --- Rubik's cube ---
-      const u = 44 * sc;
-      const tt = c.still ? 99 : c.t;
-      rig.position.set(wx(rect.width < 700 ? 0.66 : 0.7), wy(rect.width < 700 ? 0.5 : 0.55), 0);
-      rig.rotation.set(iso.x, iso.y + (c.still ? 0 : Math.sin(c.t * 0.35) * 0.18) + q * 2.2, 0);
-      // 1) where each cubelet is when the cube is solved-and-turning
-      const k8 = tt >= RUBIK_TWIST_AT ? Math.floor((tt - RUBIK_TWIST_AT) / 1.6) : -1;
-      const ph = k8 >= 0 ? ease(clamp(((tt - RUBIK_TWIST_AT) % 1.6) / 0.9)) : 0;
-      grid.forEach((g, i) => {
-        P[i].copy(g);
-        Q[i].identity();
+      const size = (phone ? 28 : 23) * sc;
+      blocks.forEach((b, n) => {
+        const u = (n / BLOCKS + t / CYCLE + 0.1) % 1;
+        const cx = wx(lerp(0.1, 1.14, u));
+        const cy = wy(0.52);
+        tilt.set(0.3, -0.42 + Math.sin(t * 0.5 + n) * 0.12, 0);
+        tiltQ.setFromEuler(tilt);
+        const gather = clamp(u / 0.34);
+        b.loose.forEach((l, i) => {
+          const a = ease(clamp((gather - l.delay) / 0.55));
+          target.copy(cells[i]).multiplyScalar(size).applyQuaternion(tiltQ);
+          dummy.position.set(
+            lerp(wx(l.x), cx + target.x, a) + q * cells[i].x * 220 * sc,
+            lerp(wy(l.y), cy + target.y, a) + q * cells[i].y * 220 * sc,
+            lerp(l.z, target.z, a),
+          );
+          looseQ.setFromEuler(looseE.set(l.rx + t * 0.5, l.ry + t * 0.4, 0));
+          dummy.quaternion.slerpQuaternions(looseQ, tiltQ, a);
+          dummy.scale.setScalar(lerp(9 * sc, size * 0.9, a) * clamp(u / 0.05) * (1 - q * 0.5));
+          dummy.updateMatrix();
+          b.mesh.setMatrixAt(i, dummy.matrix);
+        });
+        b.mesh.instanceMatrix.needsUpdate = true;
+        (b.mesh.material as THREE.Material).opacity = clamp(1 - q * 1.3);
       });
-      const rot = (i: number, ax: number, ang: number) => {
-        turn.setFromAxisAngle(AXES[ax], ang);
-        P[i].applyQuaternion(turn);
-        Q[i].premultiply(turn);
-      };
-      if (k8 >= 0) {
-        const m = k8 % SEQ.length;
-        for (let j = 0; j <= m; j++) {
-          const [ax, layer, dir] = SEQ[j];
-          const ang = (j === m ? ph : 1) * dir * (Math.PI / 2);
-          for (let i = 0; i < 27; i++) if (Math.round(P[i].getComponent(ax)) === layer) rot(i, ax, ang);
-        }
-      }
-      // 2) blend from the scattered start to that place, with each cubelet on its own delay
-      let settled = 1;
-      for (let i = 0; i < 27; i++) {
-        const a = ease(clamp((tt - RUBIK_START - delay[i]) / RUBIK_FLY));
-        settled = Math.min(settled, a);
-        tp.copy(P[i]).multiplyScalar(u);
-        tp.lerpVectors(from[i], tp, a);
-        tq.slerpQuaternions(fromQ[i], Q[i], a);
-        dummy.position.copy(tp).addScaledVector(tp, q * 1.6);
-        dummy.quaternion.copy(tq);
-        dummy.scale.setScalar(u * 0.93 * (1 - q * 0.5));
-        dummy.updateMatrix();
-        cube.setMatrixAt(i, dummy.matrix);
-        P[i].copy(tp);
-      }
-      cube.instanceMatrix.needsUpdate = true;
-      (cube.material as THREE.Material).opacity = clamp(1 - q * 1.3);
-      // 3) connection lines: visible while the cubes are still finding each other, gone once the cube is built
-      nb.forEach(([i, j], n) => cp.set([P[i].x, P[i].y, P[i].z, P[j].x, P[j].y, P[j].z], n * 6));
-      cGeo.attributes.position.needsUpdate = true;
-      cMat.opacity = clamp(1 - (settled - 0.55) / 0.4) * clamp(1 - q * 2);
     },
   };
 }
@@ -397,7 +340,7 @@ export default function Stage() {
     if (!canvas) return;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: innerWidth > 700, powerPreference: "low-power" });
     } catch {
       return; // no WebGL: the page still works, only the cubes are missing
     }
@@ -427,7 +370,7 @@ export default function Stage() {
     const resize = () => {
       W = innerWidth;
       H = innerHeight;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 1.25 : 1.5));
       renderer.setSize(W, H, false);
       cam.left = -W / 2;
       cam.right = W / 2;

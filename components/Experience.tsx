@@ -12,6 +12,7 @@ interface Job {
   bullets: (ReactNode | GapItem)[];
   listClass?: string;
   tags: string[];
+  more?: [string, string][];
 }
 
 const JOBS: Job[] = [
@@ -29,7 +30,16 @@ const JOBS: Job[] = [
       gap("reports or dashboards delivered, and how many people use them"),
       gap("a result stakeholders got from the analysis, for example a gap found and its value"),
     ],
-    tags: ["Power BI", "Excel", "E-commerce analytics"],
+    tags: ["Power BI", "Excel", "ETL", "E-commerce analytics"],
+    more: [
+      ["Price calculation", "I calculate and manage product prices."],
+      ["ETL", "I extract, transform and load data so it is ready for reporting."],
+      ["Inventory updates", "I update stock as inventory levels fluctuate."],
+      ["Management reporting", "I report to company management."],
+      ["Complex dashboards", "I work on multi-part dashboards."],
+      ["Vendor analysis", "I analyse and compare different vendors."],
+      ["Further analysis", "I take on other analysis work as the business needs it."],
+    ],
   },
 
   {
@@ -93,6 +103,19 @@ function JobCard({ job, filter, index }: { job: Job; filter: string; index: numb
                 ),
               )}
             </ul>
+            {job.more && (
+              <details className="job-full">
+                <summary>View full responsibilities</summary>
+                <dl>
+                  {job.more.map(([name, text]) => (
+                    <div key={name}>
+                      <dt>{name}</dt>
+                      <dd>{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
             <p className="tag-line">
               {job.tags.map((t) => (
                 <span key={t} className={filter && t.toLowerCase().includes(q) ? "is-hit" : undefined}>

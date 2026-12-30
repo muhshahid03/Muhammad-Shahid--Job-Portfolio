@@ -1457,3 +1457,10 @@ a { color: var(--red); }
 .about2 { align-items: start !important; }
 
 .cform > .btn { display: block; text-align: center; margin-top: 12px; }
+
+.job-full summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.job-full summary::before { content: "+"; }
+.job-full[open] summary::before { content: "\2212"; }
+.job-full dl { display: grid; gap: 12px; margin: 8px 0 16px; }
+.job-full dt { font-weight: 600; }
+.job-full dd { margin: 0; }
