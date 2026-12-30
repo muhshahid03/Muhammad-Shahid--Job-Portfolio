@@ -98,7 +98,7 @@ export default function AskGraph() {
       <div className="wrap">
         <div className="section-head">
           <h2>
-            Ask a catalogue a question
+            Ask a Catalogue a Question
           </h2>
           <p>Pick a question. The answer walks the same path through the data that I would walk to fix it.</p>
         </div>

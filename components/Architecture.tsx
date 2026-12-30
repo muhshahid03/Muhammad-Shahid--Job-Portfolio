@@ -12,7 +12,7 @@ export default function Architecture() {
       <div className="wrap">
         <div className="section-head">
           <h2>
-            How I organise a catalogue
+            How I Organise a Catalogue
           </h2>
           <p>Four ideas hold every catalogue I work on together.</p>
         </div>

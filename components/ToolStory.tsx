@@ -165,7 +165,7 @@ function ExcelStory() {
   const done = n >= XL_CODE.length;
   return (
     <div ref={ref}>
-      <Win title="Excel · cleaning formulas">
+      <Win title="Excel · Cleaning Formulas">
         <Code code={XL_CODE} lang="excel" n={n} typing={seen} />
         <div className={`xl-sheet${done ? " is-clean" : ""}`} role="table" aria-label="Sample sheet before and after cleaning">
           <div className="xl-row xl-head" role="row">
@@ -252,7 +252,7 @@ function SqlStory() {
   const done = n >= SQL_CODE.length;
   return (
     <div ref={ref}>
-      <Win title="PostgreSQL · query">
+      <Win title="PostgreSQL · Query">
         <Code code={SQL_CODE} lang="sql" n={n} typing={seen} />
         <div className={`sql-result${done ? " show" : ""}`} role="table" aria-label="Sample query result">
           <div className="sql-row sql-head" role="row">
@@ -299,7 +299,7 @@ function PythonStory() {
   const done = n >= PY_CODE.length;
   return (
     <div ref={ref}>
-      <Win title="Python · pandas (Jupyter)">
+      <Win title="Python · Pandas (Jupyter)">
         <Code code={PY_CODE} lang="py" n={n} typing={seen} />
         <div className={`sql-result py-result${done ? " show" : ""}`} role="table" aria-label="Sample pandas output, revenue in thousands of dollars">
           <div className="sql-row sql-head" role="row">
@@ -349,7 +349,7 @@ function PowerBiStory() {
   let acc = 0;
   return (
     <div ref={ref} className={seen ? "pbi in" : "pbi"}>
-      <Win title="Power BI · Sales overview (sample)">
+      <Win title="Power BI · Sales Overview (Sample)">
         <div className="pbi-kpis">
           <div>
             <small>Revenue</small>
@@ -436,31 +436,31 @@ function PowerBiStory() {
 const CHAPTERS = [
   {
     no: "01",
-    title: "Excel: clean it",
+    title: "Excel: Clean It",
     text: "Supplier files arrive with stray spaces, text numbers and mixed case. Layered formulas (TRIM, SUBSTITUTE, VALUE, XLOOKUP, IFERROR) turn them into clean, typed columns.",
     node: <ExcelStory />,
   },
   {
     no: "02",
-    title: "Power Query: automate it",
+    title: "Power Query: Automate It",
     text: "The same cleaning, written once as M code. Every applied step is repeatable, so next week's file refreshes in one click instead of an hour of manual work.",
     node: <PowerQueryStory />,
   },
   {
     no: "03",
-    title: "SQL: ask the question",
+    title: "SQL: Ask the Question",
     text: "With the data in PostgreSQL, a short query answers the business question: monthly revenue by category, grouped and ranked.",
     node: <SqlStory />,
   },
   {
     no: "04",
-    title: "Python: go deeper",
+    title: "Python: Go Deeper",
     text: "When the question outgrows a query, I switch to Python. Pandas cleans, reshapes and summarises the same data in a few lines, and scraping libraries collect it in the first place.",
     node: <PythonStory />,
   },
   {
     no: "05",
-    title: "Power BI: show the answer",
+    title: "Power BI: Show the Answer",
     text: "A data model, a few DAX measures and clear visuals turn those numbers into a dashboard a manager can read in ten seconds.",
     node: <PowerBiStory />,
   },
@@ -470,7 +470,7 @@ export default function ToolStory() {
   return (
     <div className="story">
       <div className="story-head">
-        <h3>From messy data to a decision</h3>
+        <h3>From Messy Data to a Decision</h3>
         <p>
           A typical workflow in five steps, with the real code I write. The numbers here are illustrative sample data, not
           client data.

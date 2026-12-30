@@ -105,7 +105,7 @@ function JobCard({ job, filter, index }: { job: Job; filter: string; index: numb
             </ul>
             {job.more && (
               <details className="job-full">
-                <summary>View full responsibilities</summary>
+                <summary>View Full Responsibilities</summary>
                 <dl>
                   {job.more.map(([name, text]) => (
                     <div key={name}>
@@ -138,7 +138,7 @@ export default function Experience() {
       <div className="wrap">
         <div className="section-head">
           <h2>
-            Experience: where I learned it
+            Experience: Where I Learned It
           </h2>
           <p>For each role: the problem I was there to solve, what I did, and what it changed for the business.</p>
         </div>

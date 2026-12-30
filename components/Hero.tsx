@@ -14,18 +14,18 @@ export default function Hero() {
         <h1 className="hero-h" aria-label={POSITIONING}>
           <span className="hh top">
             <span className="hrow l1">
-              <Letters text="I make" />
+              <Letters text="I Make" />
             </span>
             <span className="hrow l2">
-              <Letters text="product data" />
+              <Letters text="Product Data" />
             </span>
           </span>
           <span className="hh bot">
             <span className="hrow l3">
-              <Letters text="you can" />
+              <Letters text="You Can" />
             </span>
             <span className="hrow l4">
-              <Letters text="rely on" />
+              <Letters text="Rely On" />
               <i className="hero-dot" aria-hidden="true" />
             </span>
           </span>

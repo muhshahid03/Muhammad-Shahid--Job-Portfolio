@@ -86,17 +86,17 @@ export default async function CasePage({ params }: Props) {
           )}
 
           <section className="cs-block" id="problem">
-            <h2>The problem</h2>
+            <h2>The Problem</h2>
             {c.problem.map((p) => (
               <p key={p}>{p}</p>
             ))}
           </section>
           <section className="cs-block" id="audit">
-            <h2>What the audit showed</h2>
+            <h2>What the Audit Showed</h2>
             <List items={c.audit} />
           </section>
           <section className="cs-block" id="solution">
-            <h2>How I solved it</h2>
+            <h2>How I Solved It</h2>
             <ol className="cs-steps">
               {c.approach.map((s) => (
                 <li key={s.title}>
@@ -111,7 +111,7 @@ export default async function CasePage({ params }: Props) {
             <List items={c.results} />
           </section>
           <section className="cs-block" id="impact">
-            <h2>What it meant for the business</h2>
+            <h2>What It Meant for the Business</h2>
             <List items={c.impact} />
           </section>
 

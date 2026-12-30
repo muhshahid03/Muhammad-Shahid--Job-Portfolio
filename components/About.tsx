@@ -21,12 +21,12 @@ export default function About() {
       <div className="wrap">
         <div className="section-head">
           <h2>
-            Someone has to own the data
+            Someone Has to Own the Data
           </h2>
         </div>
         <div className="about2">
           <div className="about-left">
-            <h3 className="about-title">Accurate catalogue data is what online sales run on</h3>
+            <h3 className="about-title">Accurate Catalogue Data Is What Online Sales Run On</h3>
             <p>
               When a price is wrong, stock is out of date or a listing is half-finished, the sale is lost or the order
               goes wrong. I work with that data every day: I compare vendor products with competitors, set prices with

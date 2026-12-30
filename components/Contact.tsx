@@ -66,12 +66,12 @@ export default function Contact() {
     <section id="contact" className="section">
       <div className="wrap">
         <div className="section-head">
-          <h2>Contact: your move</h2>
+          <h2>Contact: Your Move</h2>
           <p>Hiring a data analyst? Get my resume or message me to arrange an interview.</p>
         </div>
         <div className="contact2">
           <div className="cform">
-            <h3>Let&apos;s talk about your open role</h3>
+            <h3>Let’s Talk About Your Open Role</h3>
             <p>I would be glad to walk you through any project on this page.</p>
             <a className="btn primary" href={RESUME} download>Download resume</a>
             <a className="btn primary" href={`mailto:${EMAIL}?subject=Interview%20request`}>Request an interview</a>

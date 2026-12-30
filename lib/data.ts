@@ -19,7 +19,7 @@ export const NAV = [
 export const RESUME = "/Muhammad-Shahid-Zafar-Resume.pdf";
 
 /** The one problem this site is built around. Change it here and the hero, footer and page title follow. */
-export const POSITIONING = "I make product data you can rely on.";
+export const POSITIONING = "I Make Product Data You Can Rely On.";
 export const POSITIONING_LONG =
   "E-commerce data analyst in Islamabad, open to new roles. I keep prices, stock and listings accurate with Excel, SQL, Python and Power BI, and I manage a 3M+ product catalogue today.";
 export const POSITIONING_FOOTER = "E-commerce data analyst, open to new roles.";

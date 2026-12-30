@@ -3,7 +3,7 @@ import { GapChip } from "./Gap";
 
 const SKILLS: { title: string; text: string; proof: string; gap: string }[] = [
   {
-    title: "Business intelligence",
+    title: "Business Intelligence",
     text: "Power BI, DAX, Power Query, data modeling, dashboard design, KPI tracking",
     proof: "₹89.08M in sales and 120K units in one drill-down report (Amazon dashboard).",
     gap: "hours saved or decisions made with a dashboard",
@@ -34,7 +34,7 @@ export default function Skills() {
       <div className="wrap">
         <div className="section-head">
           <h2>
-            Skills: the tools I fix it with
+            Skills: The Tools I Fix It With
           </h2>
           <p>Each skill with the work that proves it.</p>
         </div>
